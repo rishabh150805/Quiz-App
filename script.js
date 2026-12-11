@@ -2,43 +2,43 @@ const question = [
     {
         question: "What is the largest animal in the world?",
         answers: [
-            { text: Shark, correct: false},
-            { text: Elephant, correct: false},
-            { text: BlueWhale, correct: true},
-            { text: Giraffe, correct: false}
+            { text: "Shark", correct: false},
+            { text: "Elephant", correct: false},
+            { text: "Blue Whale", correct: true},
+            { text: "Giraffe", correct: false}
         ]
     },
     {
        question: "What is the smallest country in the world?",
         answers: [
-            { text: Bhutan, correct: false},
-            { text: Nepal, correct: false},
-            { text: Vatican-City, correct: true},
-            { text: China, correct: false}
+            { text: "Bhutan", correct: false},
+            { text: "Nepal", correct: false},
+            { text: "Vatican-City", correct: true},
+            { text: "China", correct: false}
         ] 
     },
     {
        question: "What is the largest desert in the world?",
         answers: [
-            { text: Thar, correct: false},
-            { text: Gobi, correct: false},
-            { text: Antarctica, correct: true},
-            { text: Sahara, correct: false}
+            { text: "Thar", correct: false},
+            { text: "Gobi", correct: false},
+            { text: "Antarctica", correct: true},
+            { text: "Sahara", correct: false}
         ] 
     },
     {
        question: "What is the smallest continent in the world?",
         answers: [
-            { text: Asia, correct: false},
-            { text: Arctic, correct: false},
-            { text: Australia, correct: true},
-            { text: Africa, correct: false}
+            { text: "Asia", correct: false},
+            { text: "Arctic", correct: false},
+            { text: "Australia", correct: true},
+            { text: "Africa", correct: false}
         ] 
     }
 ];
 
 const questionElement = document.getElementById("question");
-const answerButton = document.getElementById("answer-buttons");
+const answerButtons = document.getElementById("answer-buttons");
 const nextButton = document.getElementById("next-btn");
 
 let currentQuestionIndex = 0;
@@ -51,6 +51,7 @@ function startQuiz() {
     showQuestion();
 }
 function showQuestion(){
+    resetState();
     let currentQuestion = question[currentQuestionIndex];
     let questionNo = currentQuestionIndex + 1;
     questionElement.innerHTML = questionNo + "." + currentQuestion.question;
@@ -59,6 +60,62 @@ function showQuestion(){
         const button = document.createElement("button");
         button.innerHTML = answer.text;
         button.classList.add("btn");
-        answerButton.appendChild(button);
+        answerButtons.appendChild(button);
+        if(answer.correct){
+            button.dataset.correct = answer.correct;
+        }
+        button.addEventListener("click", selectAnswer);
     });
 }
+
+function resetState(){
+    nextButton.style.display = "none";
+    while(answerButtons.firstChild){
+        answerButtons.removeChild(answerButtons.firstChild);
+    }
+}
+
+function selectAnswer(e){
+    const selectedBtn = e.target;
+    const isCorrect = selectedBtn.dataset.correct === "true";
+    if(isCorrect){
+        selectedBtn.classList.add("correct");
+        score++;
+    }else{
+        selectedBtn.classList.add("incorrect");
+    }
+    Array.from(answerButtons.children).forEach(button => {
+        if(button.dataset.correct === "true"){
+            button.classList.add("correct");
+        }
+        button.disabled = true;
+    });
+    nextButton.style.display = "block";
+}
+
+function showScore(){
+    resetState();
+    questionElement.innerHTML = `You Scored ${score} out of ${question.length} !`;
+    nextButton.innerHTML = "Play Again";
+    nextButton.style.display = "block";
+
+}
+
+function handleNextButton(){
+    currentQuestionIndex++;
+    if(currentQuestionIndex < question.length){
+        showQuestion();
+    }else{
+        showScore();
+    }
+}
+
+nextButton.addEventListener("click", () => {
+    if(currentQuestionIndex < question.length){
+        handleNextButton();
+    }else{
+        startQuiz();
+    }
+})
+
+startQuiz();
